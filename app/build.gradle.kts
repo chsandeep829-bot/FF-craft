@@ -10,7 +10,7 @@ val localProperties = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
-val backendUrl = localProperties.getProperty("BACKEND_URL", "https://YOUR-WORKER.workers.dev")
+val backendUrl = localProperties.getProperty("BACKEND_URL", "https://craft.s-d.us.ci")
 
 android {
     namespace = "com.sandeep.ffcraft"
@@ -21,7 +21,7 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
-        buildConfigField("String", "BACKEND_URL", "\"$backendUrl\"")
+        buildConfigField("String", "BACKEND_URL", "\\\"$backendUrl\\\"")
     }
     buildFeatures { compose = true; buildConfig = true }
     compileOptions {
