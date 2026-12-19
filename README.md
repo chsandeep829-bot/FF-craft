@@ -9,17 +9,17 @@ An Android companion app for planning and designing Free Fire Craftland experien
 - Chat UI connected to a backend endpoint.
 - Voice input through Android speech recognition.
 - Groq integration through a Cloudflare Worker. The Groq API key is kept server-side.
-- Initial assistant instructions for map design and safe script drafting.
+- Primary API domain: **https://craft.s-d.us.ci** (chat endpoint: **https://craft.s-d.us.ci/api/chat**).
 
 ## Repository structure
 - `app/` — Android app.
 - `backend/worker.js` — Cloudflare Worker proxy for Groq.
-- `backend/wrangler.toml` — Worker deployment configuration.
+- `backend/wrangler.toml` — Worker deployment configuration and custom domain.
 
 ## Configure and run
 
 ### 1. Deploy the backend
-Install Wrangler and authenticate with Cloudflare, then from the `backend` directory:
+The production custom domain is configured as `craft.s-d.us.ci`. Install Wrangler and authenticate with Cloudflare, then from the `backend` directory:
 
 ```bash
 npx wrangler login
@@ -27,15 +27,13 @@ npx wrangler secret put GROQ_API_KEY
 npx wrangler deploy
 ```
 
-When prompted for the secret, paste your Groq API key into the Wrangler prompt. Do not commit it to GitHub or put it in the Android app.
-
-The deployed URL will look like `https://ff-craft-ai.<your-subdomain>.workers.dev`.
+When prompted for the secret, paste your Groq API key into the Wrangler prompt. Do not commit it to GitHub or put it in the Android app. The API accepts POST requests at `https://craft.s-d.us.ci/api/chat`; opening the domain root in a browser may return `{\"error\":\"Not found\"}` because no GET homepage is configured.
 
 ### 2. Configure Android
-Create or edit `local.properties` in the project root (this file is gitignored):
+The app defaults to the production API domain. To override it for local development, create or edit `local.properties` in the project root (this file is gitignored):
 
 ```properties
-BACKEND_URL=https://YOUR-WORKER.workers.dev
+BACKEND_URL=https://craft.s-d.us.ci
 ```
 
 Open the repository in Android Studio, allow Gradle sync, and run the `app` configuration on an Android device or emulator.
