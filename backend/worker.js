@@ -15,8 +15,20 @@ export default {
       "Content-Type": "application/json"
     };
     if (request.method === "OPTIONS") return new Response(null, { headers });
+    // Friendly root response so opening the domain in a browser confirms the service is live.
+    if (url.pathname === "/" && request.method === "GET") {
+      return new Response(JSON.stringify({
+        service: "FF Craft AI API",
+        status: "online",
+        chat_endpoint: "/api/chat",
+        method: "POST"
+      }), { status: 200, headers });
+    }
+    if (url.pathname === "/health" && request.method === "GET") {
+      return new Response(JSON.stringify({ status: "ok", service: "ff-craft-ai" }), { status: 200, headers });
+    }
     if (url.pathname !== "/api/chat" || request.method !== "POST") {
-      return new Response(JSON.stringify({ error: "Not found" }), { status: 404, headers });
+      return new Response(JSON.stringify({ error: "Not found", hint: "Use GET / for service status or POST /api/chat for AI chat." }), { status: 404, headers });
     }
     if (!env.GROQ_API_KEY) {
       return new Response(JSON.stringify({ error: "Server is missing GROQ_API_KEY" }), { status: 503, headers });
