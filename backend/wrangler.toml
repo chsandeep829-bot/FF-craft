@@ -1,8 +1,13 @@
 name = "ff-craft-ai"
 main = "worker.js"
 compatibility_date = "2025-01-01"
+workers_dev = true
+
+# Primary production API domain for the Android app.
+[[routes]]
+pattern = "craft.s-d.us.ci"
+custom_domain = true
 
 [vars]
 GROQ_MODEL = "llama-3.3-70b-versatile"
 # Set secret with: npx wrangler secret put GROQ_API_KEY
-# Optionally configure ALLOWED_ORIGIN for a web client.
