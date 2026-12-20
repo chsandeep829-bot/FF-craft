@@ -3,6 +3,11 @@ package com.sandeep.ffcraft
 import android.content.Intent
 import android.os.Bundle
 import android.speech.RecognizerIntent
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.webkit.WebResourceRequest
+import androidx.activity.compose.BackHandler
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -89,6 +94,7 @@ private fun CraftAssistantScreen() {
     var input by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var showCreatorCenter by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
 
     val speechLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -139,6 +145,39 @@ private fun CraftAssistantScreen() {
         if (messages.isNotEmpty()) listState.animateScrollToItem(messages.size - 1)
     }
 
+    BackHandler(enabled = showCreatorCenter) { showCreatorCenter = false }
+
+    if (showCreatorCenter) {
+        Scaffold(
+            containerColor = Night,
+            topBar = {
+                TopAppBar(
+                    title = { Column { Text("FREE FIRE ACCOUNT", color = White, fontWeight = FontWeight.Bold); Text("Official Garena Creator Center", color = Muted, style = MaterialTheme.typography.labelSmall) } },
+                    navigationIcon = { TextButton(onClick = { showCreatorCenter = false }) { Text("Back", color = Neon) } },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Night)
+                )
+            }
+        ) { inset ->
+            Column(Modifier.fillMaxSize().padding(inset).background(Night)) {
+                Text("Sign in only on Garena’s official page. FF Craft AI does not read or save your password, OTP, or session cookies.", color = Gold, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(12.dp))
+                AndroidView(
+                    modifier = Modifier.fillMaxSize(),
+                    factory = { context -> WebView(context).apply {
+                        settings.javaScriptEnabled = true
+                        settings.domStorageEnabled = true
+                        settings.allowFileAccess = false
+                        settings.allowContentAccess = false
+                        webViewClient = object : WebViewClient() {
+                            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = request.url.scheme != "https"
+                        }
+                        loadUrl("https://craftland.garena.com/en/")
+                    } },
+                    update = { }
+                )
+            }
+        }
+        return
+    }
     Scaffold(
         containerColor = Night,
         topBar = {
@@ -177,6 +216,23 @@ private fun CraftAssistantScreen() {
         Column(
             Modifier.fillMaxSize().padding(padding).background(Night).padding(horizontal = 16.dp)
         ) {
+            Card(
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp),
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = PanelRaised),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = 0.35f))
+            ) {
+                Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("FREE FIRE ACCOUNT", color = Gold, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                        Text("Sign in with Garena inside this app", color = White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        Text("Official Creator Center sign-in", color = Muted, style = MaterialTheme.typography.bodySmall)
+                    }
+                    Button(onClick = { showCreatorCenter = true }, colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Night)) {
+                        Text("Connect", fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
             Card(
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 14.dp),
                 shape = RoundedCornerShape(22.dp),
