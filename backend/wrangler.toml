@@ -9,5 +9,5 @@ pattern = "craft.s-d.us.ci"
 custom_domain = true
 
 [vars]
-GROQ_MODEL = "llama-3.3-70b-versatile"
+GROQ_MODEL = "openai/gpt-oss-120b"
 # Set secret with: npx wrangler secret put GROQ_API_KEY
