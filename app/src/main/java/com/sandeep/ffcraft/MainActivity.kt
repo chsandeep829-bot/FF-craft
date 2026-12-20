@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.speech.RecognizerIntent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -24,6 +25,7 @@ import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -78,6 +80,7 @@ private data class ChatMessage(val role: String, val content: String)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CraftAssistantScreen() {
+    val activity = LocalContext.current as ComponentActivity
     val messages = remember {
         mutableStateListOf(
             ChatMessage("assistant", "Hey, Creator! I'm your Craftland AI partner. Tell me your idea and let's turn it into an epic map.")
@@ -118,7 +121,7 @@ private fun CraftAssistantScreen() {
                         throw IllegalStateException("Backend error ${response.code}: ${responseText.take(250)}")
                     }
                     val reply = JSONObject(responseText).optString("reply", "No response from AI.")
-                    runOnUiThread {
+                    activity.runOnUiThread {
                         messages.add(ChatMessage("assistant", reply))
                         busy = false
                     }
