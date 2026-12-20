@@ -7,6 +7,7 @@ on:
       - "app/**"
       - "*.gradle.kts"
       - "gradle.properties"
+      - ".github/workflows/release-android.yml"
   workflow_dispatch:
 
 permissions:
@@ -37,12 +38,14 @@ jobs:
           echo "RELEASE_KEY_ALIAS=ffcraft" >> "$GITHUB_ENV"
           echo "RELEASE_KEY_PASSWORD=$KEY_PASS" >> "$GITHUB_ENV"
       - name: Build release APK
-        run: gradle --no-daemon --stacktrace assembleRelease
+        run: gradle --no-daemon --stacktrace clean assembleRelease
       - name: Verify release APK signature
         run: |
           APK="app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
-          find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort | tail -n 1 | xargs -I{} {} verify --verbose "$APK"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose "$APK"
           cp "$APK" "$RUNNER_TEMP/FF-Craft-AI-release.apk"
       - uses: actions/upload-artifact@v4
         with:
