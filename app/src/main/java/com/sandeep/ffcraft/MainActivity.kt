@@ -127,7 +127,7 @@ private fun CraftAssistantScreen() {
                     }
                 }
             } catch (e: Exception) {
-                runOnUiThread {
+                activity.runOnUiThread {
                     error = e.message ?: "Unable to contact AI backend."
                     busy = false
                 }
