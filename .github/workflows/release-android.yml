@@ -32,7 +32,7 @@ jobs:
           set -euo pipefail
           STORE_PASS="$(openssl rand -hex 24)"
           KEY_PASS="$(openssl rand -hex 24)"
-          keytool -genkeypair -keystore "$RUNNER_TEMP/ffcraft.jks" -storepass "$STORE_PASS" -keypass "$KEY_PASS" -alias ffcraft -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=FF Craft AI, OU=Android, O=Sandeep, L=Hyderabad, ST=Telangana, C=IN"
+          keytool -genkeypair -storetype JKS -keystore "$RUNNER_TEMP/ffcraft.jks" -storepass "$STORE_PASS" -keypass "$KEY_PASS" -alias ffcraft -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=FF Craft AI, OU=Android, O=Sandeep, L=Hyderabad, ST=Telangana, C=IN"
           echo "RELEASE_STORE_FILE=$RUNNER_TEMP/ffcraft.jks" >> "$GITHUB_ENV"
           echo "RELEASE_STORE_PASSWORD=$STORE_PASS" >> "$GITHUB_ENV"
           echo "RELEASE_KEY_ALIAS=ffcraft" >> "$GITHUB_ENV"
